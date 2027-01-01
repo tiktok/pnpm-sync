@@ -130,7 +130,7 @@ export async function pnpmSyncCopyAsync(options: IPnpmSyncCopyOptions): Promise<
 
   const startTime = process.hrtime.bigint();
 
-  // init the map to track files that already processed
+  // init the map to track files that are already processed
   const targetFolderFileToIsProcessed: Map<string, ISyncItem> = new Map();
 
   for (const targetFolder of targetFolders) {
@@ -155,11 +155,11 @@ export async function pnpmSyncCopyAsync(options: IPnpmSyncCopyOptions): Promise<
         const copyDestinationPath: string = path.join(destinationPath, npmPackFile);
 
         if (!targetFolderFileToIsProcessed.has(copyDestinationPath)) {
-          // if not exist in target folder, we just copy it
+          // if it does not exist in the target folder, we just copy it
           await ensureFolderAsync(path.dirname(copyDestinationPath));
           await fs.promises.link(copySourcePath, copyDestinationPath);
         } else {
-          // if exist in target folder, check if it still point to the source Inode number
+          // if it exists in the target folder, check if it still points to the source Inode number
           // in our copy implementation, we use hard link to copy files
           // so that, we can utilize the file inode info to determine the equality of two files
           const sourceFileIno = (await fs.promises.stat(copySourcePath)).ino;
@@ -169,7 +169,7 @@ export async function pnpmSyncCopyAsync(options: IPnpmSyncCopyOptions): Promise<
             await fs.promises.link(copySourcePath, copyDestinationPath);
           }
 
-          // to keep track which file already processed
+          // to keep track of which files are already processed
           targetFolderFileToIsProcessed.delete(copyDestinationPath);
         }
       }
